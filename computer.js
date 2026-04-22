@@ -54,10 +54,10 @@ function minimaxPlay() {
 			if (board[i][j] != 'human' && board[i][j] != 'ai') {
 				let buttonId = board[i][j]; // saves the current Id
 				board[i][j] = "ai";
-				let score = minimax(board, 0, false); // It's minimizing because it's the second player
+				let score = minimax(board, 0, false); // Next turn is human (minimizing)
 				console.log(i, j, score);
 				board[i][j] = buttonId;
-				if (score < 0 && score > bestScore) {
+				if (score > bestScore) {
 					bestScore = score;
 					bestMove = buttonId;
 					bestMoveOnBoard = {i,j};
@@ -67,6 +67,8 @@ function minimaxPlay() {
 	}
 	
 	console.log(board);
+
+	if (!bestMoveOnBoard) return;
 
 	// For the minimax board instance, show it has been filled by the ai
 	board[bestMoveOnBoard.i][bestMoveOnBoard.j] = "ai";
@@ -80,9 +82,9 @@ function minimaxPlay() {
 }
 
 let heuristicValues = {
-	human: 10, // If the end result is X winning, return 100
-	ai: -10, // If the end result is O winning, return -100
-	draw: 0 // If the end result is a draw, return 0
+	human: -10,
+	ai: 10,
+	draw: 0
 };
 
 function minimax(board, depth, isMaximizing) {
@@ -100,7 +102,7 @@ function minimax(board, depth, isMaximizing) {
 				if (board[i][j] != 'human' && board[i][j] != 'ai') {
 					let buttonId = board[i][j]; // saves the current Id
 					board[i][j] = "ai";
-					let score = minimax(board, depth - 1, false);
+					let score = minimax(board, depth + 1, false);
 
 					board[i][j] = buttonId;
 					if (bestScore < score) {
@@ -118,7 +120,7 @@ function minimax(board, depth, isMaximizing) {
 				if (board[i][j] != 'human' && board[i][j] != 'ai') {
 					let buttonId = board[i][j]; // saves the current Id
 					board[i][j] = "human";
-					let score = minimax(board, depth - 1, true);
+					let score = minimax(board, depth + 1, true);
 
 					board[i][j] = buttonId;
 					if (bestScore > score) {
@@ -187,7 +189,7 @@ function checkBoardResult() {
 	let openSpots = 0;
 	for (let i = 0; i < 3; i++) {
 		for (let j = 0; j < 3; j++) {
-			if (board[i][j] != 'human' && board[i][j] != 'api') {
+			if (board[i][j] != 'human' && board[i][j] != 'ai') {
 				openSpots++;
 			}
 		}
